@@ -1,0 +1,60 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL IMPORT",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-03-11T00:00:00+00:00",
+  "name": "Minecraft Java 21 Lightweight",
+  "author": "opencode@local",
+  "description": "Lightweight Pterodactyl egg for Minecraft Java servers on Java 21. Uses a small Alpine-based JRE image and marks the server ready when the standard Minecraft done message appears.",
+  "features": null,
+  "docker_images": {
+    "Eclipse Temurin 21 JRE Alpine": "eclipse-temurin:21-jre-alpine",
+    "Pterodactyl Java 21 Yolk": "ghcr.io/pterodactyl/yolks:java_21"
+  },
+  "file_denylist": [],
+  "startup": "java -Xms128M -Xmx{{SERVER_MEMORY}}M {{JAVA_FLAGS}} -jar {{SERVER_JARFILE}} nogui",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":\"Done \\\\([0-9.]+s\\\\)! For help, type \\\"help\\\"\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/ash\nset -eu\n\napk add --no-cache curl ca-certificates\ncd /mnt/server\n\nif [ -n \"${DOWNLOAD_URL}\" ]; then\n  echo \"Downloading ${SERVER_JARFILE} from ${DOWNLOAD_URL}\"\n  curl -L \"${DOWNLOAD_URL}\" -o \"${SERVER_JARFILE}\"\nelse\n  echo \"DOWNLOAD_URL is empty. Upload ${SERVER_JARFILE} manually after install.\"\nfi\n\n[ -f eula.txt ] || printf 'eula=true\n' > eula.txt\necho \"Install complete.\"",
+      "container": "alpine:3.19",
+      "entrypoint": "/bin/ash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Server Jar File",
+      "description": "The Minecraft server jar file name stored in the server root.",
+      "env_variable": "SERVER_JARFILE",
+      "default_value": "server.jar",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:128"
+    },
+    {
+      "name": "Download URL",
+      "description": "Optional direct URL for automatically downloading the Minecraft server jar during installation.",
+      "env_variable": "DOWNLOAD_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512"
+    },
+    {
+      "name": "Java Flags",
+      "description": "Additional Java flags for tuning performance.",
+      "env_variable": "JAVA_FLAGS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512"
+    }
+  ]
+}
