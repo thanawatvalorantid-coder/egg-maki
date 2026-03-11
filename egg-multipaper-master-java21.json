@@ -1,0 +1,59 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL IMPORT",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-03-11T00:00:00+00:00",
+  "name": "MultiPaper Master (Java 21 Lightweight)",
+  "author": "opencode@local",
+  "description": "Lightweight Pterodactyl egg for running a MultiPaper Master server on Java 21. The server is marked as ready when the master prints the listening status line.",
+  "features": null,
+  "docker_images": {
+    "ghcr.io/pterodactyl/yolks:java_21": "ghcr.io/pterodactyl/yolks:java_21"
+  },
+  "file_denylist": [],
+  "startup": "java -Xms128M -Xmx{{SERVER_MEMORY}}M {{JAVA_FLAGS}} -jar {{SERVER_JARFILE}}",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":\"[MultiPaperMaster] Listening on 0.0.0.0:35353\"}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/ash\nset -eu\n\napk add --no-cache curl ca-certificates\ncd /mnt/server\n\nif [ -n \"${DOWNLOAD_URL}\" ]; then\n  echo \"Downloading ${SERVER_JARFILE} from ${DOWNLOAD_URL}\"\n  curl -L \"${DOWNLOAD_URL}\" -o \"${SERVER_JARFILE}\"\nelse\n  echo \"DOWNLOAD_URL is empty. Upload ${SERVER_JARFILE} manually after install.\"\nfi\n\nchmod +x \"${SERVER_JARFILE}\" 2>/dev/null || true\necho \"Install complete.\"",
+      "container": "alpine:3.19",
+      "entrypoint": "/bin/ash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Server Jar File",
+      "description": "The MultiPaper Master jar file name stored in the server root.",
+      "env_variable": "SERVER_JARFILE",
+      "default_value": "multipaper-master.jar",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:128"
+    },
+    {
+      "name": "Download URL",
+      "description": "Optional direct URL for automatically downloading the MultiPaper Master jar during installation.",
+      "env_variable": "DOWNLOAD_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512"
+    },
+    {
+      "name": "Java Flags",
+      "description": "Additional Java flags for tuning performance or garbage collection.",
+      "env_variable": "JAVA_FLAGS",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "nullable|string|max:512"
+    }
+  ]
+}
